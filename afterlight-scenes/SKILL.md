@@ -32,8 +32,8 @@ Read only the guides relevant to the shot.
 - [Geometry and materials](references/surfaces.md) for construction, edge highlights, layered finishes, transmission and reflections.
 - **Use [tileable textures](references/tileable-textures.md) wherever a material repeats across a continuous surface.** Every repeating map must join seamlessly on each axis it wraps. Check the exported maps together in the shot for visible seams and distracting repetition. Keep unique markings and local wear separate.
 - [Lighting](references/lighting.md) for bakes, moving lights and browser HDR. [Atmosphere](references/atmosphere.md) for haze, scattering, shafts and volumetric shadows.
-- [Cycles](references/cycles.md) for offline sampling, light paths, denoising and frame sequences. [Browser rendering](references/browser.md) for real-time budgets, GPU timing, download size, temporal stability and deterministic capture.
-- [Color and compositing](references/finishing.md) for working spaces, AgX or ACES, grading, lens effects and mastering.
+- [Cycles](references/cycles.md) for offline sampling, light paths, denoising and frame sequences. [Browser rendering](references/browser.md) for real-time budgets, GPU timing, stalls, download size, temporal stability, deterministic capture and fast export.
+- [Color and compositing](references/finishing.md) for working spaces, AgX or ACES, grading, lens effects, mastering and encoding for phones or streaming.
 
 Before a long render, inspect consecutive frames of the hardest passage at delivery settings. Compare alternatives at matched times and fix the largest visible problem first. [Review the actual export or running scene](references/review.md) at speed and at native size, replay any failing interval after correction and disclose material limits on verification. Where likeness, realism or taste decides the result, [ask for an independent review](references/review.md#ask-for-an-independent-review) before calling it finished.
 

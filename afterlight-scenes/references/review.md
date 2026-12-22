@@ -13,6 +13,11 @@ Lay out the first, turning and final moments without captions. Describe what is 
 3. Compare source, composite and decoded result at the same frames. If the defect first appears after encoding, inspect chroma subsampling on thin colored lines, gradient banding, range, scaling and cadence. If it starts in the render, isolate the relevant pass or material before spending more samples.
 4. Change one cause and rerun the same interval. Retain the improvement only if it survives the grade and playback and leaves the rest of the shot intact. A frame difference measures change. Use the intended movement and reference to judge quality.
 
+## Review a fast-cut film
+
+- **See every shot at once.** Render one to three frames of each shot into labelled contact sheets that cover the whole film. Look for neighboring shots with the same angle, scale or composition, stretches where the image does not develop and frames that read as texture instead of a subject. Restage or cut the repeats. Then open the doubtful shots at full size, since a thumbnail hides rendering errors and a still cannot judge motion.
+- **Measure sync with the music.** Render short passages at low resolution and record how much each frame differs from the previous one. Compare that curve with the attacks in the audio at several time offsets. The best match should be at zero. List the distance of every cut from its intended beat and explain each outlier. Repeat near the start, middle and end. The offset shows whether picture and sound line up. Whether the edit feels right still needs someone who can hear it.
+
 ## Ask for an independent review
 
 Use this when likeness, realism or taste decides the result, and whenever the maker has looked at the same image for several revisions. A maker tends to see the improvement and miss the remaining error. Use a fresh agent or another person who has not seen the work. If neither is available, say that the assessment is your own.

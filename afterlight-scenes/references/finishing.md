@@ -33,3 +33,14 @@ ffmpeg -n -framerate 24 -start_number 1 -i 'shot_%04d.png' -frames:v 24 \
 ```
 
 This assumes the target display rendering has already happened, for example through Blender’s Rec.1886 display with the chosen view for a corresponding master. Convert sRGB or scene-linear sources through the appropriate color pipeline first. [Metadata flags](https://ffmpeg.org/ffmpeg-filters.html#setparams) only describe samples. [zscale](https://ffmpeg.org/ffmpeg-filters.html#zscale) performs the specified conversion. Keep a higher precision master when needed. [Review](review.md) both decoded levels and tags against the actual delivery spec.
+
+## Encode for sharing
+
+Decide first whether the viewer will stream the file or download it. A file that plays perfectly from disk can stall over a link. For a phone, HEVC with the `hvc1` tag, 10-bit color, AAC audio and `+faststart` is a good starting point. For frames already encoded with the sRGB curve, tag the transfer as `iec61966-2-1` and compare decoded colors with the master in the target player.
+
+1. **Test settings on a calm passage and the busiest one.** Compare the projected size of the whole film as well as quality. Dense small detail and fast motion can need twenty times the data of a quiet shot, so a setting chosen on the hardest passage alone says little about the total.
+2. **Aim for constant quality with a limit on peaks.** With `libx265`, `-crf` together with `-maxrate` and `-bufsize` trims only the busy passages. With `hevc_videotoolbox` in FFmpeg 7.1, `-maxrate` overrides `-q:v`. Quality 40 and 66 gave the same size, and a calm passage grew from 21 to 62 Mbit/s. Use `-q:v` without a limit there and inspect the peaks, or use `libx265` when time allows.
+3. **Measure the data rate over time.** Report the average and the busiest second. Then play the heaviest passage and the full opening in the target player from a server limited to a realistic connection speed, and count pauses and dropped frames. One 2:08 film at 2622 × 1206 and 60 fps stalled at 120 Mbit/s and streamed well at an average of 23 Mbit/s.
+4. **Decode the finished file completely.** Use the hardware decoder, as a phone would, and compare the frames with the master. Joining separately encoded pieces without re-encoding is only safe when their codec headers match. FFmpeg can join mismatched pieces without an error and the hardware decoder can still reject their frames. Prefer one encoder run for the delivery file.
+
+Chat apps and link previews often show a recompressed copy. Tell the recipient to download the original when quality matters.
