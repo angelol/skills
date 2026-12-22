@@ -1,0 +1,32 @@
+{
+  "fps": 24,
+  "frames": 192,
+  "seed": 812,
+  "room": { "wet": 0.29, "decay": 0.73 },
+  "cast": {
+    "mara": {
+      "voices": { "bf_emma": 0.72, "bf_isabella": 0.28 },
+      "lang": "en-gb",
+      "speed": 0.94,
+      "pan": -0.13
+    },
+    "ivo": {
+      "voices": { "bm_daniel": 0.65, "bm_fable": 0.35 },
+      "lang": "en-gb",
+      "speed": 0.91,
+      "pan": 0.17
+    }
+  },
+  "lines": [
+    { "id": "bell", "actor": "mara", "frame": 33, "text": "Wait. That bell came from below.", "sentence_pause": 0.21 },
+    { "id": "reply", "actor": "ivo", "frame": 111, "text": "But this is the ground floor." }
+  ],
+  "sounds": [
+    { "id": "shaft", "frame": 1, "kind": "air", "peak_db": -37 },
+    { "id": "lift", "frame": 8, "kind": "bell", "pitch": 0.79, "peak_db": -19, "pan": 0.48 },
+    { "id": "turn", "frame": 21, "kind": "cloth", "peak_db": -30, "pan": -0.17 },
+    { "id": "inhale", "frame": 100, "kind": "breath", "seconds": 0.39, "peak_db": -36, "pan": 0.2 },
+    { "id": "latch", "frame": 165, "kind": "metal", "pitch": 0.77, "peak_db": -23, "pan": 0.45 },
+    { "id": "door", "frame": 168, "kind": "wood", "pitch": 0.77, "peak_db": -21, "pan": 0.45 }
+  ]
+}

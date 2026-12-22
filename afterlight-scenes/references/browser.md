@@ -1,0 +1,47 @@
+# Render a film in the browser
+
+For a directed film use one `renderAt(seconds)` path for playback, seeking and export. Drive animation uniforms and time-dependent effects from scene time. Keep the animation callback outside this function so capture can render as slowly as needed. Follow [animation timing](animation.md) for simulation and shutter samples.
+
+## Choose and verify the renderer
+
+Prefer WebGPU for new browser 3D. [Major browser engines ship it](https://web.dev/blog/webgpu-supported-major-browsers). Confirm that the actual delivery context can initialize the required features. Choose a lower-cost path or WebGL 2 fallback when device coverage calls for it. Avoid maintaining two implementations by default.
+
+- **Three.js.** Import `three/webgpu` and use [WebGPURenderer](https://threejs.org/manual/pages/webgpurenderer). For manual rendering `await renderer.init()` before the first frame. Use node materials, Three.js Shading Language (TSL) and the node postprocessing pipeline exposed by the installed release. The renderer can fall back to WebGL 2. Inspect the initialized backend, since the renderer class alone cannot prove WebGPU ran. For a supported fallback test `forceWebGL: true` on a fresh renderer. Compare the hardest shot on each path, including shader effects, exposure and color. Verify any compute-dependent feature separately.
+- **Direct WebGPU.** Use WGSL and explicit passes for specialized pipelines. Test [secure context](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Secure_Contexts), [API presence](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/gpu), adapter availability and device creation in the actual host. Request the required supported features and limits. Check [validation errors](https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/pushErrorScope) and handle [device loss](https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost) by rebuilding resources and restoring scene time. Test the chosen fallback or give a clear error if a mandatory capability is absent.
+- **Existing WebGL.** Three.js GLSL ShaderMaterial, onBeforeCompile customizations and EffectComposer passes require porting for WebGPURenderer. Preserve the existing renderer for a targeted fix unless the task calls for a migration.
+
+Use WebGPU’s extra control where it improves the picture or timing. For dense simulations, keep state in GPU buffers, use [compute passes](https://developer.chrome.com/docs/web-platform/webgpu/from-webgl-to-webgpu) and draw directly from [storage buffers](https://threejs.org/docs/pages/StorageBufferNode.html). For large scenes consider [GPU culling or reusable render bundles](https://developer.chrome.com/docs/modern-web-guidance/guides/performance/large-scene-rendering). Compare at matched resolution, sampling and color. Spend measured headroom on the visible constraint, such as shadow detail or more stable reflections. For bloom, light accumulation and grading preserve linear highlights in a suitable float target before the [output transform](finishing.md).
+
+## Initialize and seek
+
+Decode critical assets before playback. For a requested single offline HTML file, bundle dependencies and test with the network disabled. Configure lighting and environment before compiling shaders. Warm the first use of costly shaders, textures and targets ahead of the visible cue. Reset any accumulated history.
+
+After seeking, recover simulation and history from a known reset or a checkpoint covering all dependent state. Replay at fixed steps to the requested time before presenting it. If replay is expensive, cache recent checkpoints or reconstruct a short, verified warm-up window. Compare the same frame after uninterrupted playback, pause/resume and seeks from either side. Run this check at a transition and near the end.
+
+### When the film follows audio
+
+Start or resume Web Audio [when the viewer presses Play](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices). For a decoded track at normal speed, schedule [`source.start(when, offset)`](https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode/start) with `when` slightly ahead of `audioContext.currentTime`. Hold the pose at `offset` until the scheduled start. Then evaluate `offset + audioContext.currentTime - when` on each animation callback. On a seek, stop the old source and create a fresh one at the new offset. If the picture leads the sound, use [output timestamps](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/getOutputTimestamp) to estimate which sample reaches the listener at presentation time.
+
+Mark cuts and reveals against specific phrases. A camera move can build through a pickup and land on the downbeat. For continuous reactions, precompute bass or transient envelopes from the decoded track at a fixed interval. Interpolate by song time so a missed callback, a seek and an offline render all produce the same movement.
+
+## Stabilize silhouettes
+
+For mesh edges, enable multisampling on the [render target](https://threejs.org/docs/pages/RenderTarget.html#samples) that receives geometry. Canvas antialiasing leaves separate targets unchanged. Multisampling the fullscreen triangle misses silhouettes generated by ray marching inside its shader. On a slow pan, compare a single ray per pixel with several rays at subpixel offsets. For export, [supersample](https://threejs.org/docs/pages/SSAAPassNode.html) at a fixed instant before advancing time.
+
+For [sphere tracing](https://graphics.stanford.edu/courses/cs348b-20-spring-content/uploads/hart.pdf), intersect a bounding volume first. March a normalized ray by a conservative distance to the nearest surface. Warps and displacement can invalidate that bound. For a field `f` with a known positive Lipschitz bound `L`, use `abs(f) / L` as the safe step.
+
+Tune hit tolerance to a fraction of the [projected pixel footprint](https://diglib.eg.org/items/8ea5fa60-fe2f-4fef-8fd0-3783cb3200f0). At forward depth `z` in a perspective camera, one pixel spans `2 × z × tan(verticalFOV / 2) / bufferHeight` in the plane parallel to the sensor. In a debug view, color pixels that exhaust the step budget separately from true misses. Check grazing edges before increasing the limit.
+
+For [temporal antialiasing in motion](https://research.nvidia.com/labs/rtr/publication/yang2020survey/), reproject previous samples using camera and object motion. For example, Three.js [TRAANode](https://threejs.org/docs/pages/TRAANode.html) needs color, depth, velocity and the camera. Verify that custom vertex animation contributes to velocity. Reject history on newly visible surfaces and clear it on cuts, seeks and resizes. Check for trails behind bright moving objects.
+
+## Profile the most expensive passage
+
+At 60 fps each frame has 16.7 ms. Record median and 95th percentile frame times on the target device. Separate JavaScript time from GPU work with optional [WebGPU timestamp queries](https://developer.chrome.com/docs/web-platform/webgpu/developer-features) or [WebGL 2 timer queries](https://registry.khronos.org/webgl/extensions/EXT_disjoint_timer_query_webgl2/). Read back asynchronously. Discard disjoint WebGL measurements.
+
+Halve both drawing buffer dimensions at the same camera pose. Resize dependent targets and update shader resolution uniforms to match each pass. A large speedup suggests pixel cost. Time individual passes and try reducing resolution only for broad effects such as bloom. If CPU submission dominates, [batch repeated draws](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices#batch_draw_calls). Keep synchronous pixel reads out of playback.
+
+## Capture every frame
+
+Lock the drawing buffer to the requested pixel dimensions. Disable adaptive quality and fix sampling seeds. To resume a capture with temporal filtering, replay from the last history reset. Save numbered frames or construct a [VideoFrame](https://developer.mozilla.org/en-US/docs/Web/API/VideoFrame/VideoFrame) from the canvas immediately after rendering. At `p/q` fps use microsecond timestamps `T(i) = round(i × 1000000 × q / p)` and duration `T(i+1) - T(i)`.
+
+With [WebCodecs](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API/Using_the_WebCodecs_API), set a limit on `encodeQueueSize` and wait for `dequeue` at that limit. Close each frame after submission. Flush the encoder and mux the encoded video with the soundtrack at the same timeline origin. For a score lasting S decoded samples per channel at sample rate R, `ceil(S × p / (R × q))` whole frames cover it at p/q fps. Use a short final hold if appropriate. For an exact loop, reconcile the audio loop point and the integer video period first. Avoid truncating a musical tail or stretching the soundtrack silently.

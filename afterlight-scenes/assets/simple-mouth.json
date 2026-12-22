@@ -1,0 +1,31 @@
+{
+  "clear": ["Seal", "Vowel", "Narrow", "Teeth"],
+  "presets": {
+    "REST": {},
+    "M":  {"Seal": 1},
+    "B":  {"Seal": 1},
+    "P":  {"Seal": 1},
+    "F":  {"Teeth": 1},
+    "V":  {"Teeth": 0.93},
+    "TH": {"Vowel": 0.1, "Teeth": 0.5},
+    "D":  {"Vowel": 0.15, "Teeth": 0.18},
+    "T":  {"Vowel": 0.1, "Teeth": 0.3},
+    "N":  {"Vowel": 0.13, "Teeth": 0.12},
+    "L":  {"Vowel": 0.25, "Teeth": 0.22},
+    "S":  {"Vowel": 0.04, "Teeth": 0.55},
+    "Z":  {"Vowel": 0.07, "Teeth": 0.49},
+    "SH": {"Vowel": 0.11, "Narrow": 0.48, "Teeth": 0.17},
+    "CH": {"Vowel": 0.16, "Narrow": 0.28, "Teeth": 0.24},
+    "R":  {"Vowel": 0.18, "Narrow": 0.4},
+    "W":  {"Vowel": 0.07, "Narrow": 0.94},
+    "UW": {"Vowel": 0.14, "Narrow": 0.88},
+    "IY": {"Vowel": 0.19, "Teeth": 0.4},
+    "IH": {"Vowel": 0.28, "Teeth": 0.23},
+    "EH": {"Vowel": 0.49, "Teeth": 0.17},
+    "AH": {"Vowel": 0.55},
+    "AA": {"Vowel": 0.86},
+    "AE": {"Vowel": 0.75, "Teeth": 0.14},
+    "AO": {"Vowel": 0.63, "Narrow": 0.43},
+    "OW": {"Vowel": 0.37, "Narrow": 0.69}
+  }
+}

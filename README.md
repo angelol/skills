@@ -6,6 +6,7 @@ A collection of reusable skills for coding agents. Each skill lives in its own s
 
 | Skill | Description |
 |---|---|
+| [`afterlight-scenes`](afterlight-scenes) | Designs and renders cinematic 3D animations and interactive scenes with WebGPU and Blender Cycles, including character animation, sound design, and lip sync. |
 | [`crown-decision`](crown-decision) | Runs an adversarial multi-agent tournament of advocates, critics, and jurors to crown consequential architecture, engineering, product, protocol, security, or operational decisions. |
 | [`security-review`](security-review) | Performs evidence-led security reviews, including repository and diff scans, threat modeling, finding validation, attack-path analysis, fixes, hardening, and reporting. |
 

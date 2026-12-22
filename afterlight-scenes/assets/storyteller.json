@@ -1,0 +1,9 @@
+{
+  "voices": { "bm_lewis": 0.68, "bm_george": 0.32 },
+  "lang": "en-gb",
+  "speed": 0.89,
+  "sentence_pause": 0.13,
+  "warmth_db": 1.6,
+  "presence_db": 0.55,
+  "voice_seed": 17101
+}
