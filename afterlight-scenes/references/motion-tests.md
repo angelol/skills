@@ -24,14 +24,14 @@ For user-controlled motion, follow the [walkthrough replay checks](walkthroughs.
 
 ## Measure a pair of captures
 
-To quantify a change, run the [frame comparison script](../scripts/compare_frames.py) from the skill directory with Python 3 and Pillow. Use two equal-size, **single-frame, 8-bit RGB or fully opaque RGBA PNGs** without transparency keys. Extract the intended still from each animation or image stream into its own complete PNG file. Concatenated frames and trailing data are rejected. Use matching color encodings. The tool compares stored channel values. For higher bit depths, HDR or alpha differences, use a comparison that preserves the source data.
+To quantify a change, run the [frame comparison script](../scripts/compare_frames.py) with Python 3 and Pillow. `$skill` is [the folder that holds SKILL.md](../SKILL.md#run-the-bundled-scripts). Use two equal-size, **single-frame, 8-bit RGB or fully opaque RGBA PNGs** without transparency keys. Extract the intended still from each animation or image stream into its own complete PNG file. Concatenated frames and trailing data are rejected. Use matching color encodings. The tool compares stored channel values. For higher bit depths, HDR or alpha differences, use a comparison that preserves the source data.
 
 ```sh
-python3 scripts/compare_frames.py before.png after.png --region 90 110 160 80 --tolerance 2
+python3 "$skill/scripts/compare_frames.py" before.png after.png --region 90 110 160 80 --tolerance 2
 ```
 
 Omit the region for the full frame. Coordinates are x, y, width and height in pixels from the top left. A pixel counts when its largest absolute RGB channel difference exceeds the tolerance on a 0–255 scale. Calibrate tolerance and any `--max-fraction` limit using repeated captures at rest. Inspect the changed region to distinguish artifacts from intended motion.
 
 Completed comparisons emit JSON with the changed fraction inside the region and the bounding box in full-frame coordinates. Exit 0 means the comparison completed within the supplied limit or no limit was set. Exit 1 means a completed comparison exceeded the limit. Exit 2 means a setup or input error. Treat missing results as an unverified comparison.
 
-If the tool itself is suspect, run its [regression tests](../scripts/test_compare_frames.py) with `python3 scripts/test_compare_frames.py` from the skill directory.
+If the tool itself is suspect, run its [regression tests](../scripts/test_compare_frames.py) with `python3 "$skill/scripts/test_compare_frames.py"`.

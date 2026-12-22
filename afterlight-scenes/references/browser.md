@@ -16,6 +16,8 @@ Use WebGPU’s extra control where it improves the picture or timing. For dense 
 
 Decode critical assets before playback. For a requested single offline HTML file, bundle dependencies and test with the network disabled. Configure lighting and environment before compiling shaders. Warm the first use of costly shaders, textures and targets ahead of the visible cue. Reset any accumulated history.
 
+Behind a loading screen, wait for every texture as well as the models, then render each camera look once before revealing the scene. In Three.js `TextureLoader.load()` returns before the image arrives. Use `loadAsync()` or collect the callbacks. A cached reload hides this fault, so capture the first visible frame with an empty cache.
+
 After seeking, recover simulation and history from a known reset or a checkpoint covering all dependent state. Replay at fixed steps to the requested time before presenting it. If replay is expensive, cache recent checkpoints or reconstruct a short, verified warm-up window. Compare the same frame after uninterrupted playback, pause/resume and seeks from either side. Run this check at a transition and near the end.
 
 ### When the film follows audio
@@ -36,12 +38,35 @@ For [temporal antialiasing in motion](https://research.nvidia.com/labs/rtr/publi
 
 ## Profile the most expensive passage
 
-At 60 fps each frame has 16.7 ms. Record median and 95th percentile frame times on the target device. Separate JavaScript time from GPU work with optional [WebGPU timestamp queries](https://developer.chrome.com/docs/web-platform/webgpu/developer-features) or [WebGL 2 timer queries](https://registry.khronos.org/webgl/extensions/EXT_disjoint_timer_query_webgl2/). Read back asynchronously. Discard disjoint WebGL measurements.
+At 60 fps each frame has 16.7 ms. Record median and 95th percentile frame times on the target device. Separate JavaScript time from GPU work with optional [WebGPU timestamp queries](https://developer.chrome.com/docs/web-platform/webgpu/developer-features) or [WebGL 2 timer queries](https://registry.khronos.org/webgl/extensions/EXT_disjoint_timer_query_webgl2/). Read back asynchronously. Discard disjoint WebGL measurements. In Three.js r188 and later use [GPUTimer](https://threejs.org/docs/pages/GPUTimer.html), which replaces the removed `trackTimestamp` option and `resolveTimestampsAsync()`. It returns `null` where the device lacks timestamp support.
+
+```js
+const timer = new THREE.GPUTimer(renderer) // after await renderer.init()
+timer.begin()
+pipeline.render()
+const result = await timer.end() // result?.delta in milliseconds
+```
+
+Check that the number is real before acting on it.
+
+- Count animation callbacks per second first. Browsers slow them in hidden or covered tabs, and in an automation pane `document.visibilityState` can still say `visible`. Frame rate is meaningless there and GPU times can read several times too high.
+- Measure one render per animation frame. Node postprocessing passes update once per frame, so a second render in the same callback skips them and gives erratic readings, some far too low.
+- Pin the pixel ratio. Automatic resolution reacts to a throttled tab and changes what you measure.
+- Hide one expensive object, such as the hair. If the time does not change, the measurement is wrong.
 
 Halve both drawing buffer dimensions at the same camera pose. Resize dependent targets and update shader resolution uniforms to match each pass. A large speedup suggests pixel cost. Time individual passes and try reducing resolution only for broad effects such as bloom. If CPU submission dominates, [batch repeated draws](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices#batch_draw_calls). Keep synchronous pixel reads out of playback.
 
+## Reduce the download
+
+Record the transferred bytes and the time to the first complete frame. Then reduce the largest files.
+
+- Simplify each mesh by its own error limit. Cloth, chains and shoes usually tolerate more than a face. Leave meshes with morph targets alone unless every target is checked afterwards. Compare silhouettes at the closest camera.
+- Quantize and compress geometry with [Meshopt](https://gltf-transform.dev/modules/functions/functions/meshopt) and register the decoder in the loader. Check shaders that read raw positions, since position quantization changes their units.
+- Encode normal maps without chroma subsampling and compare decoded normals against the source. Lossy defaults meant for photographs lose normal precision.
+- Keep full-resolution sources and the uncompressed model outside the served folder.
+
 ## Capture every frame
 
-Lock the drawing buffer to the requested pixel dimensions. Disable adaptive quality and fix sampling seeds. To resume a capture with temporal filtering, replay from the last history reset. Save numbered frames or construct a [VideoFrame](https://developer.mozilla.org/en-US/docs/Web/API/VideoFrame/VideoFrame) from the canvas immediately after rendering. At `p/q` fps use microsecond timestamps `T(i) = round(i × 1000000 × q / p)` and duration `T(i+1) - T(i)`.
+Lock the drawing buffer to the requested pixel dimensions. Disable adaptive quality and fix sampling seeds. To resume a capture with temporal filtering, replay from the last history reset. When a development server reloads on file changes, wait for the reload to finish before capturing. Save numbered frames or construct a [VideoFrame](https://developer.mozilla.org/en-US/docs/Web/API/VideoFrame/VideoFrame) from the canvas immediately after rendering. At `p/q` fps use microsecond timestamps `T(i) = round(i × 1000000 × q / p)` and duration `T(i+1) - T(i)`.
 
 With [WebCodecs](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API/Using_the_WebCodecs_API), set a limit on `encodeQueueSize` and wait for `dequeue` at that limit. Close each frame after submission. Flush the encoder and mux the encoded video with the soundtrack at the same timeline origin. For a score lasting S decoded samples per channel at sample rate R, `ceil(S × p / (R × q))` whole frames cover it at p/q fps. Use a short final hold if appropriate. For an exact loop, reconcile the audio loop point and the integer video period first. Avoid truncating a musical tail or stretching the soundtrack silently.

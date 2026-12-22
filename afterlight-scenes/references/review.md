@@ -13,6 +13,19 @@ Lay out the first, turning and final moments without captions. Describe what is 
 3. Compare source, composite and decoded result at the same frames. If the defect first appears after encoding, inspect chroma subsampling on thin colored lines, gradient banding, range, scaling and cadence. If it starts in the render, isolate the relevant pass or material before spending more samples.
 4. Change one cause and rerun the same interval. Retain the improvement only if it survives the grade and playback and leaves the rest of the shot intact. A frame difference measures change. Use the intended movement and reference to judge quality.
 
+## Ask for an independent review
+
+Use this when likeness, realism or taste decides the result, and whenever the maker has looked at the same image for several revisions. A maker tends to see the improvement and miss the remaining error. Use a fresh agent or another person who has not seen the work. If neither is available, say that the assessment is your own.
+
+1. **Prepare the evidence.** Supply the original references, matched pairs, the [comparison sheet](likeness.md#build-the-comparison-sheet-first) or matched frames, a view under delivery conditions, the previous revision and the scale in millimetres or pixels. Make the review read-only.
+2. **Leave out your opinion.** Quote the user’s complaint. Withhold your own diagnosis, the list of changes and the score you expect. A reviewer given a hypothesis tends to confirm it.
+3. **Ask for findings that can be acted on.** For each defect request the image, coordinates, reference value, current value, direction and size of the correction and confidence. Have geometry separated from shading. Also ask for regressions, what already matches and must stay unchanged, where the references disagree and what could not be verified.
+4. **Compare scores within one review only.** Have the same reviewer score the old and the new version. Two reviewers can differ by more than a point on the same image, so a series of scores from different reviewers does not show progress.
+5. **Check each finding before editing.** Look at the stated coordinates and confirm the defect. Fix the largest cause first and hold the “must stay unchanged” list fixed. Recapture the same views and look for damage elsewhere.
+6. **Decide when to stop.** If the scores stay level for two rounds or the same items return, more tuning of the same parameters will not help. Change the method for that part, or stop and list the remaining differences.
+
+While structure and surface are both unsettled, give them to two reviewers with separate briefs. One is enough afterwards. Report the scores as the reviewer’s opinion and name any change made after the last scoring.
+
 ## Check the delivery
 
 Confirm dimensions, display aspect, duration, expected frame count, presentation timestamps, color metadata, alpha and required audio streams. Compare decoded levels on a known patch or ramp with the intended output. A correct tag can accompany wrong pixels. In limited-range 8-bit Y′, nominal black and white are 16 and 235 before expansion. Check visible or audible sync events at both ends. A missing tag warrants investigation, especially when container conventions supply defaults.
@@ -21,10 +34,10 @@ Inspect the delivered file in the intended player when available. For a browser 
 
 ## Audit a movie and inspect the seam
 
-Run [review_video.py](../scripts/review_video.py) with Python 3 and [ffprobe](https://ffmpeg.org/ffprobe.html). Point to the script in the installed skill and use the project’s input and review paths. A sheet also needs FFmpeg and Pillow. For the one-second [SDR example](finishing.md#example-sdr-handoff), order the frames across the wrap. Replace the example count and rate with the brief’s values.
+Run [review_video.py](../scripts/review_video.py) with Python 3 and [ffprobe](https://ffmpeg.org/ffprobe.html). Set `$skill` to [the folder that holds SKILL.md](../SKILL.md#run-the-bundled-scripts) and use the project’s input and review paths. A sheet also needs FFmpeg and Pillow. For the one-second [SDR example](finishing.md#example-sdr-handoff), order the frames across the wrap. Replace the example count and rate with the brief’s values.
 
 ```sh
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/afterlight-scenes/scripts/review_video.py" review.mp4 --fps 24 --frames 24 \
+python3 "$skill/scripts/review_video.py" review.mp4 --fps 24 --frames 24 \
   --sheet seam.png --pick -2 -1 0 1
 ```
 
@@ -32,4 +45,4 @@ The helper reads the first non-cover video stream. It reports decoded count, rel
 
 For a new PNG sheet, omit `--pick` for evenly spaced samples or select up to 36 zero-based indices in review order. Negative indices count from the end. Use `--crop X Y W H` in source pixels from the top left. A crop up to 480 × 360 preserves native size. Use unrotated, square-pixel opaque SDR previews for sheets. Inspect HDR, alpha, fine color and audio separately. Correct timestamps cannot detect a repeated image carried by a fresh timestamp. Check the picture and sound in motion.
 
-For a suspected tool failure run [the regression tests](../scripts/test_review_video.py) with `python3 -B scripts/test_review_video.py`. The file test needs FFmpeg, ffprobe and Pillow.
+For a suspected tool failure run [the regression tests](../scripts/test_review_video.py) with `python3 -B "$skill/scripts/test_review_video.py"`. The file test needs FFmpeg, ffprobe and Pillow.

@@ -9,7 +9,8 @@ Use this for a spoken shot, a new character voice, Foley, retiming or transferri
 The [two-speaker example](../assets/dialogue.json) works without a rig. Copy it into a shot folder, change the cast and write the lines. Paths in the scene are relative to that JSON file. Pick a new output folder per cut.
 
 ```sh
-skill="${CODEX_HOME:-$HOME/.codex}/skills/afterlight-scenes"
+# The folder that holds SKILL.md
+skill="/path/to/afterlight-scenes"
 models="${AFTERLIGHT_KOKORO:-${XDG_CACHE_HOME:-$HOME/.cache}/afterlight-scenes/kokoro-v1}"
 py="$models/venv/bin/python"
 tool="$skill/scripts/dialogue.py"

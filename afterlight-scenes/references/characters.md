@@ -2,30 +2,31 @@
 
 Start with the closest shot and the most demanding transition in the brief. Separate likeness, believable movement, surface response, export integrity and performance in the review. A strong portrait establishes only one view. Use the checks relevant to what the user wants to animate.
 
-## Fit one identity
+- To make the character recognisable from references, follow [the likeness guide](likeness.md) first. It covers a base model, camera and shape fitting, the comparison sheet, skin plates and light matching.
+- For hair of any kind, use [the hair guide](hair.md).
+- For a character the player controls, add [playable characters](walkthroughs.md#control-a-visible-character).
 
-- Record the source of the geometry, texture inputs and motion. For an original build, retain authoring files and reproducible seeds. When reference sheets disagree, choose a scale anchor and fit the other views with separate cameras. Estimate physical height first. Store unit conversions, axes, pivots, the floor plane and rest transforms.
-- Mark eye centres, inner and outer corners, brow ridge, nasal bridge, tip and wings, lip seam, ears, chin, occiput and jaw angle. Fit the midline profile and transverse sections of the skull. Sculpt the orbit, cheek and muzzle around those volumes. Check untextured clay at the reference crop and at a withheld angle if available. A focal length change can mimic a different nose or jaw.
+## Prepare the model
+
+- Record the source of the geometry, texture inputs and motion. For an original build, retain authoring files and reproducible seeds. Store unit conversions, axes, pivots, the floor plane and rest transforms.
 - Match the full silhouette from both sides and behind. Judge hair mass, shoulder slope, garment openings, leg length, hand scale and loaded stance before adding surface detail. Compare in a neutral studio and in the intended lighting.
 - Preserve deformation topology and neutral coordinates. Provide separate upper and lower margins around the eyes and mouth, with enough loops to roll the edges. Weld the continuation beyond the corners. Maintain the same vertex order across corrective targets. Test both triangulations of tight ribbon quads.
 
 ## Build the parts that give away a digital face
 
-**Eyes.** Set globe size, depth and spacing against the socket. Model corneal curvature, radial iris variation, limbus and a moist lower margin. Aim both eyes at a common target, then check the apparent sightline at screen size. Couple vertical gaze to the lids. Keep the lid surface outside the corneal envelope and meet the two margins at full closure. Projecting just the end poses can leave the intermediate blend inside the globe. Exercise unilateral blink, squint and wide eyes in combination. One useful arbitration per eye is `squint × (1 − blink)` and `wide × (1 − squint) × (1 − blink)`, using raw controls. Preserve the same rule in the interactive rig.
+**Eyes.** Set globe size, depth and spacing against the socket. Model corneal curvature, radial iris variation, limbus and a moist lower margin. Aim both eyes at a common target, then check the apparent sightline at screen size. Couple vertical gaze to the lids. Keep the lid surface outside the corneal envelope and meet the two margins at full closure. Projecting just the end poses can leave the intermediate blend inside the globe. Exercise unilateral blink, squint and wide eyes in combination. One useful arbitration per eye is `squint × (1 − blink)` and `wide × (1 − squint) × (1 − blink)`, using raw controls. Preserve the same rule in the interactive rig. Interpolate signed aim before splitting it into opposing controls. Apply lid priority once, after all sources have contributed. Test a partial blink, a quick second blink and a long hold.
 
 For a quiet reaction, choose a physical point of attention and a second target at a different depth. Animate the shift in world space. Let the eyes lead where appropriate and counter-rotate them while the head catches up. Key small reading movements and a return to the next line. Offset the two lids slightly. Adjust convergence independently of gaze angle. Review the result at speed, including the hold after the turn. See the [head and eye coordination research](https://graphics.cs.wisc.edu/Papers/2012/APMG12a/).
 
 Check actual gaze after reopening the file. Estimate each optical axis from opposite poles of the evaluated globe, or use a calibrated local axis. Intersect both rays with the intended object and measure the separation of the two hits. For an unmodelled target, find the closest points on the two forward rays, rejecting parallel or backward results. Record the depth and the gap. A geometric axis is a proxy for perceived gaze. Judge the rendered view as well. Key fractional Blender properties as floats even at zero and one. An integer property can silently discard the smaller movements.
 
-Place a small reflection source in the studio. Reverse the key, move the head and watch the glint move over the cornea. A real-time contact shadow can use the animated lid edge in head space. Check the whole face with and without glasses. Require wire and lens clearance, fit the arms to the ears and allow shallow, continuous pad contact. A binary intersection rule cannot distinguish these contacts.
+Place a small reflection source in the studio. Reverse the key, move the head and watch the glint move over the cornea. Darken the globe at the lid margins. Look for a pale crescent at the outer corner, which can come from a light-coloured socket, and a pale patch over the iris, which can be a tear mesh mirroring the light. A real-time contact shadow can use the animated lid edge in head space. Check the whole face with and without glasses. Require wire and lens clearance, fit the arms to the ears and allow shallow, continuous pad contact. A binary intersection rule cannot distinguish these contacts.
 
 **Speech and age.** Rotate the jaw about a hinge, carry lower teeth with it and give the tongue independent motion. Extend the lip rolls into a closed lining attached to both moving edges. Look through the side of the mouth during speech. Check closed lips, lower lip to upper teeth, rounded, wide and open shapes. Add asymmetric brow, smile and squint. Allow cheek compression, crow’s feet and forehead relief to respond on the active side. Attach lashes, brows and wet edges to the deforming surface using interpolated triangle or patch coordinates on every target.
 
-**Skin.** If generating a diffuse reference, request even illumination, closed lids, no eyewear or hard shadows, and neutral closed lips. Treat it as a fitting plate. Remove or mask lighting, glints and duplicated brow or lash detail. Fit landmarks in the rest pose, bake into a unique UV chart and feather into separately authored side and rear regions before the frontal projection stretches. Check the eyelid and lip returns and the back seam. Compare a swatch before and after baking to catch double encoding.
+**Skin.** Prepare photographic or generated colour with [the skin projection steps](likeness.md#project-the-skin). Keep colour, roughness and relief independent. Bind pores to UVs or stored rest coordinates, vary shine by region and fade high frequencies with distance. Sample data maps as non-colour. Check the top row against a known landmark and preserve the loader’s tangent and normal-scale conventions. Reversing image rows and reversing the normal map’s green channel solve different errors. Test a moving highlight over a stationary patch of skin.
 
-Keep colour, roughness and relief independent. Bind pores to UVs or stored rest coordinates, vary shine by region and fade high frequencies with distance. Sample data maps as non-colour. Check the top row against a known landmark and preserve the loader’s tangent and normal-scale conventions. Reversing image rows and reversing the normal map’s green channel solve different errors. Test a moving highlight over a stationary patch of skin.
-
-**Hair and cloth.** Build a scalp or undercoat, grouped locks and finer silhouette hairs. Preserve a stable frame along each guide, taper width at tight bends, bury roots and inspect the hairline, temple, ears and nape at extreme poses. For coverage cards test alpha cutoff, depth writes, mip transitions and motion at delivery resolution. Keep transmissive lenses on a separate path. Check fabric weave at the actual viewing distance and test [texture joins](tileable-textures.md). Model thickness and folded edges where silhouette, light or contact exposes them.
+**Cloth.** Check fabric weave at the actual viewing distance and test [texture joins](tileable-textures.md). Model thickness and folded edges where silhouette, light or contact exposes them.
 
 ## Rig and test the movement envelope
 
@@ -39,7 +40,8 @@ Keep colour, roughness and relief independent. Bind pores to UVs or stored rest 
 For a saved Blender scene, [check_contacts.py](../scripts/check_contacts.py) measures named mesh pairs in evaluated world space. Replace the example names and interval. Use `--require-clear` only for surfaces that must stay apart. For another action select it in the scene first. It reports triangle overlaps. It does not measure full containment, clearance distance, intended contact pressure or continuous collision.
 
 ```sh
-skill="${CODEX_HOME:-$HOME/.codex}/skills/afterlight-scenes"
+# The folder that holds SKILL.md
+skill="/path/to/afterlight-scenes"
 blender -b --disable-autoexec actor.blend --python-exit-code 1 \
   -P "$skill/scripts/check_contacts.py" -- --pair "Shirt" "Necktie" \
   --start 20 --end 38 --substeps 2 --out contacts.json --require-clear
